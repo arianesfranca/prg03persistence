@@ -27,4 +27,18 @@
             <version>8.0.33</version>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.1.0</version>
+                <configuration>
+                    <mainClass>br.com.ifba.CursoSave</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
 </project>
