@@ -35,7 +35,7 @@ public class CursoFormulario extends JDialog {
         setLayout(new BorderLayout(10, 10));
         getContentPane().setBackground(new Color(30, 40, 60));
 
-        // ---- Título ----
+        // Título
         JLabel lblTitulo = new JLabel(
             cursoEditando == null ? "  Novo Curso" : "  Editar Curso", SwingConstants.LEFT
         );
@@ -45,7 +45,7 @@ public class CursoFormulario extends JDialog {
         lblTitulo.setOpaque(true);
         lblTitulo.setPreferredSize(new Dimension(0, 45));
 
-        // ---- Painel de campos ----
+        // Painel de campos
         JPanel painelCampos = new JPanel(new GridBagLayout());
         painelCampos.setBackground(new Color(40, 52, 75));
         painelCampos.setBorder(BorderFactory.createEmptyBorder(20, 20, 10, 20));
@@ -84,7 +84,7 @@ public class CursoFormulario extends JDialog {
         txtFornecedor = criarCampo();
         painelCampos.add(txtFornecedor, gbc);
 
-        // ---- Botões ----
+        // Botões
         JPanel painelBotoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
         painelBotoes.setBackground(new Color(30, 40, 60));
 
@@ -102,12 +102,12 @@ public class CursoFormulario extends JDialog {
         painelBotoes.add(btnCancelar);
         painelBotoes.add(btnSalvar);
 
-        // ---- Eventos ----
+        // Eventos
         btnCancelar.addActionListener((ActionEvent e) -> dispose());
 
         btnSalvar.addActionListener((ActionEvent e) -> {
             if (validarCampos()) {
-                // TODO: implementar lógica JPA na próxima atividade
+                // implementa lógica JPA na próxima atividade
                 JOptionPane.showMessageDialog(this,
                     "Curso salvo!\n(Persistência JPA será implementada na próxima atividade)");
                 dispose();
