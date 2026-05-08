@@ -36,7 +36,7 @@ public class CursoListar extends JFrame {
         setLayout(new BorderLayout(10, 10));
         getContentPane().setBackground(new Color(30, 40, 60));
 
-        // ---- Painel do topo ----
+        // Painel do topo 
         JPanel painelTopo = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
         painelTopo.setBackground(new Color(30, 40, 60));
 
@@ -64,7 +64,7 @@ public class CursoListar extends JFrame {
         painelTopo.add(Box.createHorizontalStrut(200));
         painelTopo.add(btnHomescreen);
 
-        // ---- Tabela ----
+        //Tabela
         modeloTabela = new DefaultTableModel(COLUNAS, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -88,7 +88,7 @@ public class CursoListar extends JFrame {
         JScrollPane scrollPane = new JScrollPane(tabelaCursos);
         scrollPane.getViewport().setBackground(new Color(45, 55, 75));
 
-        // ---- Eventos ----
+        
         btnNovoCurso.addActionListener((ActionEvent e) -> {
             CursoFormulario formulario = new CursoFormulario(this, null);
             formulario.setVisible(true);
@@ -105,7 +105,7 @@ public class CursoListar extends JFrame {
                 int coluna = tabelaCursos.getSelectedColumn();
 
                 if (linha >= 0) {
-                    if (coluna == 4) { // REMOVER
+                    if (coluna == 4) { 
                         int opcao = JOptionPane.showConfirmDialog(
                             CursoListar.this,
                             "Deseja realmente excluir este curso?",
@@ -114,7 +114,7 @@ public class CursoListar extends JFrame {
                             JOptionPane.WARNING_MESSAGE
                         );
                         if (opcao == JOptionPane.YES_OPTION) {
-                            // TODO: lógica JPA na próxima atividade
+                            
                             modeloTabela.removeRow(linha);
                         }
                     } else if (coluna == 5) { // EDITAR
@@ -126,8 +126,7 @@ public class CursoListar extends JFrame {
             }
         });
 
-        // ---- Dados de exemplo (remover quando JPA for implementado) ----
-        modeloTabela.addRow(new Object[]{"Java Básico", 40, "Programação", "Empresa A", "🗑", "✏"});
+                modeloTabela.addRow(new Object[]{"Java Básico", 40, "Programação", "Empresa A", "🗑", "✏"});
         modeloTabela.addRow(new Object[]{"Python", 80, "Programação", "Empresa C", "🗑", "✏"});
         modeloTabela.addRow(new Object[]{"Banco de Dados", 60, "Tecnologia", "Empresa B", "🗑", "✏"});
 
