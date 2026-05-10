@@ -4,21 +4,31 @@
  */
 package br.com.ifba.curso.view;
 
+import br.com.ifba.curso.dao.ICursoDAO;
+import br.com.ifba.curso.dao.impl.CursoDAOImpl;
 import br.com.ifba.curso.entity.Curso;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 
+/**
+ * Tela de formulário para cadastrar um novo curso ou editar um existente.
+ */
 public class CursoFormulario extends JDialog {
 
     private JTextField txtNome;
     private JTextField txtDescricao;
-    private JTextField txtCargaHoraria;
+    private JTextField txtQuantidade;
     private JTextField txtFornecedor;
     private JButton btnSalvar;
     private JButton btnCancelar;
+
+    // Curso recebido para edição (null = novo cadastro)
     private Curso cursoEditando;
+
+    // DAO para salvar/atualizar no banco
+    private ICursoDAO cursoDAO = new CursoDAOImpl();
 
     public CursoFormulario(JFrame parent, Curso cursoEditar) {
         super(parent, true);
@@ -35,7 +45,7 @@ public class CursoFormulario extends JDialog {
         setLayout(new BorderLayout(10, 10));
         getContentPane().setBackground(new Color(30, 40, 60));
 
-        // Título
+        // ---- Título ----
         JLabel lblTitulo = new JLabel(
             cursoEditando == null ? "  Novo Curso" : "  Editar Curso", SwingConstants.LEFT
         );
@@ -45,7 +55,7 @@ public class CursoFormulario extends JDialog {
         lblTitulo.setOpaque(true);
         lblTitulo.setPreferredSize(new Dimension(0, 45));
 
-        // Painel de campos
+        // ---- Painel de campos ----
         JPanel painelCampos = new JPanel(new GridBagLayout());
         painelCampos.setBackground(new Color(40, 52, 75));
         painelCampos.setBorder(BorderFactory.createEmptyBorder(20, 20, 10, 20));
@@ -56,35 +66,35 @@ public class CursoFormulario extends JDialog {
 
         Font labelFont = new Font("Segoe UI", Font.BOLD, 13);
 
-        // Nome
+        // Campo Nome
         gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
         painelCampos.add(criarLabel("Nome:", labelFont), gbc);
         gbc.gridx = 1; gbc.weightx = 1.0;
         txtNome = criarCampo();
         painelCampos.add(txtNome, gbc);
 
-        // Descrição
+        // Campo Descrição
         gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
         painelCampos.add(criarLabel("Descrição:", labelFont), gbc);
         gbc.gridx = 1; gbc.weightx = 1.0;
         txtDescricao = criarCampo();
         painelCampos.add(txtDescricao, gbc);
 
-        // Carga Horária
+        // Campo Quantidade
         gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0;
-        painelCampos.add(criarLabel("Carga Horária:", labelFont), gbc);
+        painelCampos.add(criarLabel("Quantidade:", labelFont), gbc);
         gbc.gridx = 1; gbc.weightx = 1.0;
-        txtCargaHoraria = criarCampo();
-        painelCampos.add(txtCargaHoraria, gbc);
+        txtQuantidade = criarCampo();
+        painelCampos.add(txtQuantidade, gbc);
 
-        // Fornecedor
+        // Campo Fornecedor
         gbc.gridx = 0; gbc.gridy = 3; gbc.weightx = 0;
         painelCampos.add(criarLabel("Fornecedor:", labelFont), gbc);
         gbc.gridx = 1; gbc.weightx = 1.0;
         txtFornecedor = criarCampo();
         painelCampos.add(txtFornecedor, gbc);
 
-        // Botões
+        // ---- Botões ----
         JPanel painelBotoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
         painelBotoes.setBackground(new Color(30, 40, 60));
 
@@ -92,25 +102,43 @@ public class CursoFormulario extends JDialog {
         btnCancelar.setBackground(new Color(100, 60, 60));
         btnCancelar.setForeground(Color.WHITE);
         btnCancelar.setFocusPainted(false);
+        btnCancelar.setOpaque(true);
+        btnCancelar.setBorderPainted(false);
 
         btnSalvar = new JButton(cursoEditando == null ? "Salvar" : "Atualizar");
         btnSalvar.setBackground(new Color(50, 130, 80));
         btnSalvar.setForeground(Color.WHITE);
         btnSalvar.setFocusPainted(false);
         btnSalvar.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnSalvar.setOpaque(true);
+        btnSalvar.setBorderPainted(false);
 
         painelBotoes.add(btnCancelar);
         painelBotoes.add(btnSalvar);
 
-        // Eventos
+        // ---- Eventos ----
         btnCancelar.addActionListener((ActionEvent e) -> dispose());
 
         btnSalvar.addActionListener((ActionEvent e) -> {
             if (validarCampos()) {
-                // implementa lógica JPA na próxima atividade
-                JOptionPane.showMessageDialog(this,
-                    "Curso salvo!\n(Persistência JPA será implementada na próxima atividade)");
-                dispose();
+                try {
+                    Curso curso = getCursoDoFormulario();
+                    if (cursoEditando == null) {
+                        // Novo cadastro
+                        cursoDAO.salvar(curso);
+                        JOptionPane.showMessageDialog(this, "Curso cadastrado com sucesso!");
+                    } else {
+                        // Edição de curso existente
+                        cursoDAO.atualizar(curso);
+                        JOptionPane.showMessageDialog(this, "Curso atualizado com sucesso!");
+                    }
+                    dispose();
+                } catch (Exception ex) {
+                    // Tratamento de exceção: mostra o erro sem deixar o programa travar
+                    JOptionPane.showMessageDialog(this,
+                        "Erro ao salvar curso: " + ex.getMessage(),
+                        "Erro", JOptionPane.ERROR_MESSAGE);
+                }
             }
         });
 
@@ -119,41 +147,52 @@ public class CursoFormulario extends JDialog {
         add(painelBotoes, BorderLayout.SOUTH);
     }
 
+    /**
+     * Preenche os campos com os dados do curso se for edição.
+     */
     private void preencherCamposSeEdicao() {
         if (cursoEditando != null) {
             txtNome.setText(cursoEditando.getNome());
             txtDescricao.setText(cursoEditando.getDescricao());
             txtFornecedor.setText(cursoEditando.getFornecedor());
-            if (cursoEditando.getCargaHoraria() != null)
-                txtCargaHoraria.setText(String.valueOf(cursoEditando.getCargaHoraria()));
+            if (cursoEditando.getQuantidade() != null)
+                txtQuantidade.setText(String.valueOf(cursoEditando.getQuantidade()));
         }
     }
 
+    /**
+     * Valida se os campos obrigatórios estão preenchidos corretamente.
+     */
     private boolean validarCampos() {
         if (txtNome.getText().trim().isEmpty()) {
             JOptionPane.showMessageDialog(this, "O campo Nome é obrigatório!", "Atenção", JOptionPane.WARNING_MESSAGE);
             txtNome.requestFocus();
             return false;
         }
-        if (!txtCargaHoraria.getText().trim().isEmpty()) {
+        if (!txtQuantidade.getText().trim().isEmpty()) {
             try {
-                Integer.parseInt(txtCargaHoraria.getText().trim());
+                Integer.parseInt(txtQuantidade.getText().trim());
             } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Carga Horária deve ser um número!", "Atenção", JOptionPane.WARNING_MESSAGE);
-                txtCargaHoraria.requestFocus();
+                // Tratamento de exceção: quantidade deve ser número inteiro
+                JOptionPane.showMessageDialog(this, "Quantidade deve ser um número!", "Atenção", JOptionPane.WARNING_MESSAGE);
+                txtQuantidade.requestFocus();
                 return false;
             }
         }
         return true;
     }
 
-    public Curso getCursoDoFormulario() {
+    /**
+     * Monta o objeto Curso com os dados preenchidos no formulário.
+     */
+    private Curso getCursoDoFormulario() {
+        // Se for edição, reutiliza o objeto existente para manter o ID
         Curso c = cursoEditando != null ? cursoEditando : new Curso();
         c.setNome(txtNome.getText().trim());
         c.setDescricao(txtDescricao.getText().trim());
         c.setFornecedor(txtFornecedor.getText().trim());
-        if (!txtCargaHoraria.getText().trim().isEmpty())
-            c.setCargaHoraria(Integer.parseInt(txtCargaHoraria.getText().trim()));
+        if (!txtQuantidade.getText().trim().isEmpty())
+            c.setQuantidade(Integer.parseInt(txtQuantidade.getText().trim()));
         return c;
     }
 
