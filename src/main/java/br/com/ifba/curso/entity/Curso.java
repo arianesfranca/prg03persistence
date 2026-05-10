@@ -20,20 +20,13 @@ public class Curso {
     @Column(name = "descricao", length = 255)
     private String descricao;
 
-    @Column(name = "carga_horaria")
-    private Integer cargaHoraria;
+    @Column(name = "quantidade")
+    private Integer quantidade;
 
     @Column(name = "fornecedor", length = 100)
     private String fornecedor;
 
     public Curso() {}
-
-    public Curso(String nome, String descricao, Integer cargaHoraria, String fornecedor) {
-        this.nome = nome;
-        this.descricao = descricao;
-        this.cargaHoraria = cargaHoraria;
-        this.fornecedor = fornecedor;
-    }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -44,8 +37,8 @@ public class Curso {
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }
 
-    public Integer getCargaHoraria() { return cargaHoraria; }
-    public void setCargaHoraria(Integer cargaHoraria) { this.cargaHoraria = cargaHoraria; }
+    public Integer getQuantidade() { return quantidade; }
+    public void setQuantidade(Integer quantidade) { this.quantidade = quantidade; }
 
     public String getFornecedor() { return fornecedor; }
     public void setFornecedor(String fornecedor) { this.fornecedor = fornecedor; }
