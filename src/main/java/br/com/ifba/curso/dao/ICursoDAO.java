@@ -4,27 +4,13 @@
  */
 package br.com.ifba.curso.dao;
 
+import br.com.ifba.curso.dao.generic.IGenericDAO;
 import br.com.ifba.curso.entity.Curso;
-import java.util.List;
 
 /**
- * Interface do padrão DAO para a entidade Curso.
- * Define o contrato das operações de banco de dados.
+ * Interface DAO específica para a entidade Curso.
+ * Herda as operações genéricas do IGenericDAO.
  */
-public interface ICursoDAO {
-
-    // Salva um novo curso no banco
-    void salvar(Curso curso);
-
-    // Atualiza um curso existente no banco
-    void atualizar(Curso curso);
-
-    // Remove um curso pelo ID
-    void remover(Long id);
-
-    // Retorna todos os cursos cadastrados
-    List<Curso> listarTodos();
-
-    // Busca um curso pelo ID
-    Curso buscarPorId(Long id);
+public interface ICursoDAO extends IGenericDAO<Curso> {
+    // Operações específicas de Curso podem ser adicionadas aqui
 }
