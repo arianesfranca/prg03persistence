@@ -4,8 +4,7 @@
  */
 package br.com.ifba.curso.view;
 
-import br.com.ifba.curso.dao.ICursoDAO;
-import br.com.ifba.curso.dao.impl.CursoDAOImpl;
+import br.com.ifba.curso.controller.CursoController;
 import br.com.ifba.curso.entity.Curso;
 
 
@@ -28,7 +27,7 @@ public class CursoListar extends JFrame {
     private DefaultTableModel modeloTabela;
 
     // DAO responsável pelas operações com o banco
-    private ICursoDAO cursoDAO = new CursoDAOImpl();
+    private CursoController cursoController = new CursoController();
 
     // Guarda a lista atual para pegar o ID pelo índice da linha
     private List<Curso> listaCursos;
@@ -151,7 +150,7 @@ public class CursoListar extends JFrame {
                         );
                         if (opcao == JOptionPane.YES_OPTION) {
                             try {
-                                cursoDAO.remover(cursoSelecionado.getId());
+                                cursoController.remover(cursoSelecionado.getId());
                                 JOptionPane.showMessageDialog(CursoListar.this,
                                     "Curso removido com sucesso!");
                                 carregarCursos(); // atualiza a tabela
@@ -190,7 +189,7 @@ public class CursoListar extends JFrame {
      */
     public void carregarCursos() {
         try {
-            listaCursos = cursoDAO.listarTodos();
+            listaCursos = cursoController.listarTodos();
             modeloTabela.setRowCount(0); // limpa a tabela antes de recarregar
             for (Curso c : listaCursos) {
                 modeloTabela.addRow(new Object[]{

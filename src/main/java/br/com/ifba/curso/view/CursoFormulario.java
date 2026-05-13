@@ -4,8 +4,7 @@
  */
 package br.com.ifba.curso.view;
 
-import br.com.ifba.curso.dao.ICursoDAO;
-import br.com.ifba.curso.dao.impl.CursoDAOImpl;
+import br.com.ifba.curso.controller.CursoController;
 import br.com.ifba.curso.entity.Curso;
 
 import javax.swing.*;
@@ -28,7 +27,7 @@ public class CursoFormulario extends JDialog {
     private Curso cursoEditando;
 
     // DAO para salvar/atualizar no banco
-    private ICursoDAO cursoDAO = new CursoDAOImpl();
+    private CursoController cursoController = new CursoController();
 
     public CursoFormulario(JFrame parent, Curso cursoEditar) {
         super(parent, true);
@@ -125,11 +124,11 @@ public class CursoFormulario extends JDialog {
                     Curso curso = getCursoDoFormulario();
                     if (cursoEditando == null) {
                         // Novo cadastro
-                        cursoDAO.salvar(curso);
+                        cursoController.salvar(curso);
                         JOptionPane.showMessageDialog(this, "Curso cadastrado com sucesso!");
                     } else {
                         // Edição de curso existente
-                        cursoDAO.atualizar(curso);
+                        cursoController.atualizar(curso);
                         JOptionPane.showMessageDialog(this, "Curso atualizado com sucesso!");
                     }
                     dispose();
