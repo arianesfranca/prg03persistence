@@ -6,7 +6,7 @@ package br.com.ifba.curso.view;
 
 import br.com.ifba.curso.controller.CursoController;
 import br.com.ifba.curso.entity.Curso;
-
+import org.springframework.context.ApplicationContext;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -26,19 +26,27 @@ public class CursoListar extends JFrame {
     private JTable tabelaCursos;
     private DefaultTableModel modeloTabela;
 
-    // DAO responsável pelas operações com o banco
-    private CursoController cursoController = new CursoController();
+    // Controller gerenciado pelo Spring
+    private CursoController cursoController;
 
-    // Guarda a lista atual para pegar o ID pelo índice da linha
+    // Contexto do Spring para passar ao formulário
+    private ApplicationContext context;
+
+    // Lista atual de cursos para pegar o ID pelo índice da linha
     private List<Curso> listaCursos;
 
     private static final String[] COLUNAS = {
         "NOME", "QUANTIDADE", "DESCRIÇÃO", "FORNECEDOR", "REMOVER", "EDITAR"
     };
 
-    public CursoListar() {
+    /**
+     * Construtor recebe o contexto do Spring para buscar os Beans.
+     */
+    public CursoListar(ApplicationContext context) {
+        this.context = context;
+        // Pega o Controller como Bean gerenciado pelo Spring
+        this.cursoController = context.getBean(CursoController.class);
         initComponents();
-        // Carrega os cursos do banco ao abrir a tela
         carregarCursos();
     }
 
@@ -61,25 +69,20 @@ public class CursoListar extends JFrame {
         txtProcurar.setForeground(Color.WHITE);
         txtProcurar.setCaretColor(Color.WHITE);
 
-        // Botão "+" para novo curso
         btnNovoCurso = new JButton("+");
         btnNovoCurso.setFont(new Font("Segoe UI", Font.BOLD, 18));
         btnNovoCurso.setBackground(new Color(60, 80, 120));
         btnNovoCurso.setForeground(Color.WHITE);
         btnNovoCurso.setFocusPainted(false);
         btnNovoCurso.setPreferredSize(new Dimension(50, 35));
-        btnNovoCurso.setToolTipText("Cadastrar novo curso");
-        // Impede que o Windows sobrescreva as cores
         btnNovoCurso.setOpaque(true);
         btnNovoCurso.setBorderPainted(false);
 
-        // Botão Homescreen
         btnHomescreen = new JButton("Homescreen");
         btnHomescreen.setBackground(new Color(50, 120, 200));
         btnHomescreen.setForeground(Color.WHITE);
         btnHomescreen.setFocusPainted(false);
         btnHomescreen.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        // Impede que o Windows sobrescreva as cores
         btnHomescreen.setOpaque(true);
         btnHomescreen.setBorderPainted(false);
 
@@ -93,7 +96,6 @@ public class CursoListar extends JFrame {
         modeloTabela = new DefaultTableModel(COLUNAS, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                // Nenhuma célula é editável diretamente na tabela
                 return false;
             }
         };
@@ -113,23 +115,22 @@ public class CursoListar extends JFrame {
 
         JScrollPane scrollPane = new JScrollPane(tabelaCursos);
         scrollPane.getViewport().setBackground(new Color(45, 55, 75));
-        // Garante que o cabeçalho apareça corretamente
         scrollPane.setColumnHeaderView(tabelaCursos.getTableHeader());
 
         // ---- Eventos ----
 
-        // Abre o formulário de cadastro de novo curso
+        // Abre formulário de novo curso passando o context do Spring
         btnNovoCurso.addActionListener((ActionEvent e) -> {
-            CursoFormulario formulario = new CursoFormulario(this, null);
+            CursoFormulario formulario = new CursoFormulario(this, null, context);
             formulario.setVisible(true);
-            carregarCursos(); // atualiza a tabela após fechar o formulário
+            carregarCursos();
         });
 
         btnHomescreen.addActionListener((ActionEvent e) -> {
             JOptionPane.showMessageDialog(this, "Voltando para a tela inicial...");
         });
 
-        // Clique nas colunas REMOVER e EDITAR da tabela
+        // Clique nas colunas REMOVER e EDITAR
         tabelaCursos.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -137,10 +138,9 @@ public class CursoListar extends JFrame {
                 int coluna = tabelaCursos.getSelectedColumn();
 
                 if (linha >= 0 && listaCursos != null) {
-                    // Pega o curso correspondente à linha clicada
                     Curso cursoSelecionado = listaCursos.get(linha);
 
-                    if (coluna == 4) { // Coluna REMOVER
+                    if (coluna == 4) { // REMOVER
                         int opcao = JOptionPane.showConfirmDialog(
                             CursoListar.this,
                             "Deseja realmente excluir o curso \"" + cursoSelecionado.getNome() + "\"?",
@@ -149,30 +149,25 @@ public class CursoListar extends JFrame {
                             JOptionPane.WARNING_MESSAGE
                         );
                         if (opcao == JOptionPane.YES_OPTION) {
-                            try {
-                                cursoController.remover(cursoSelecionado.getId());
-                                JOptionPane.showMessageDialog(CursoListar.this,
-                                    "Curso removido com sucesso!");
-                                carregarCursos(); // atualiza a tabela
-                            } catch (Exception ex) {
-                                // Tratamento de exceção: mostra o erro para o usuário
-                                JOptionPane.showMessageDialog(CursoListar.this,
-                                    "Erro ao remover curso: " + ex.getMessage(),
-                                    "Erro", JOptionPane.ERROR_MESSAGE);
-                            }
+                            // Chama o controller para remover
+                            String resultado = cursoController.remover(cursoSelecionado.getId());
+                            JOptionPane.showMessageDialog(CursoListar.this, resultado);
+                            carregarCursos();
                         }
 
-                    } else if (coluna == 5) { // Coluna EDITAR
-                        // Abre o formulário passando o curso selecionado para edição
-                        CursoFormulario formulario = new CursoFormulario(CursoListar.this, cursoSelecionado);
+                    } else if (coluna == 5) { // EDITAR
+                        // Passa o context do Spring ao formulário de edição
+                        CursoFormulario formulario = new CursoFormulario(
+                            CursoListar.this, cursoSelecionado, context
+                        );
                         formulario.setVisible(true);
-                        carregarCursos(); // atualiza a tabela após edição
+                        carregarCursos();
                     }
                 }
             }
         });
 
-        // Busca em tempo real conforme o usuário digita
+        // Busca em tempo real
         txtProcurar.addKeyListener(new java.awt.event.KeyAdapter() {
             @Override
             public void keyReleased(java.awt.event.KeyEvent evt) {
@@ -190,19 +185,18 @@ public class CursoListar extends JFrame {
     public void carregarCursos() {
         try {
             listaCursos = cursoController.listarTodos();
-            modeloTabela.setRowCount(0); // limpa a tabela antes de recarregar
+            modeloTabela.setRowCount(0);
             for (Curso c : listaCursos) {
                 modeloTabela.addRow(new Object[]{
                     c.getNome(),
                     c.getQuantidade(),
                     c.getDescricao(),
                     c.getFornecedor(),
-                    "X",      // botão remover
-                    "Editar"  // botão editar
+                    "X",
+                    "Editar"
                 });
             }
         } catch (Exception e) {
-            // Tratamento de exceção: informa o usuário se falhar ao carregar
             JOptionPane.showMessageDialog(this,
                 "Erro ao carregar cursos: " + e.getMessage(),
                 "Erro", JOptionPane.ERROR_MESSAGE);
@@ -210,13 +204,11 @@ public class CursoListar extends JFrame {
     }
 
     /**
-     * Filtra a tabela conforme o texto digitado na busca.
-     * @param texto Texto para filtrar por nome do curso
+     * Filtra a tabela pelo texto digitado na busca.
      */
     private void filtrarTabela(String texto) {
         modeloTabela.setRowCount(0);
         for (Curso c : listaCursos) {
-            // Verifica se o nome contém o texto digitado (sem diferenciar maiúsculas)
             if (c.getNome().toLowerCase().contains(texto.toLowerCase())) {
                 modeloTabela.addRow(new Object[]{
                     c.getNome(),
@@ -228,9 +220,5 @@ public class CursoListar extends JFrame {
                 });
             }
         }
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new CursoListar().setVisible(true));
     }
 }
