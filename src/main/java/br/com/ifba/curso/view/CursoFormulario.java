@@ -6,6 +6,7 @@ package br.com.ifba.curso.view;
 
 import br.com.ifba.curso.controller.CursoController;
 import br.com.ifba.curso.entity.Curso;
+import org.springframework.context.ApplicationContext;  
 
 import javax.swing.*;
 import java.awt.*;
@@ -27,14 +28,16 @@ public class CursoFormulario extends JDialog {
     private Curso cursoEditando;
 
     // DAO para salvar/atualizar no banco
-    private CursoController cursoController = new CursoController();
+    private CursoController cursoController;
 
-    public CursoFormulario(JFrame parent, Curso cursoEditar) {
-        super(parent, true);
-        this.cursoEditando = cursoEditar;
-        initComponents();
-        preencherCamposSeEdicao();
-    }
+   public CursoFormulario(JFrame parent, Curso cursoEditar, ApplicationContext context) {
+    super(parent, true);
+    this.cursoEditando = cursoEditar;
+    // Pega o Controller como Bean do Spring
+    this.cursoController = context.getBean(CursoController.class);
+    initComponents();
+    preencherCamposSeEdicao();
+}
 
     private void initComponents() {
         setTitle(cursoEditando == null ? "Cadastrar Novo Curso" : "Editar Curso");
