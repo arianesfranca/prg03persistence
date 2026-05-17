@@ -6,7 +6,7 @@ package br.com.ifba.curso.view;
 
 import br.com.ifba.curso.controller.CursoController;
 import br.com.ifba.curso.entity.Curso;
-import org.springframework.context.ApplicationContext;  
+import org.springframework.context.ApplicationContext;
 
 import javax.swing.*;
 import java.awt.*;
@@ -27,17 +27,24 @@ public class CursoFormulario extends JDialog {
     // Curso recebido para edição (null = novo cadastro)
     private Curso cursoEditando;
 
-    // DAO para salvar/atualizar no banco
+    // Controller gerenciado pelo Spring
     private CursoController cursoController;
 
-   public CursoFormulario(JFrame parent, Curso cursoEditar, ApplicationContext context) {
-    super(parent, true);
-    this.cursoEditando = cursoEditar;
-    // Pega o Controller como Bean do Spring
-    this.cursoController = context.getBean(CursoController.class);
-    initComponents();
-    preencherCamposSeEdicao();
-}
+    // Contexto do Spring
+    private ApplicationContext context;
+
+    /**
+     * Construtor recebe o contexto do Spring para buscar o Controller.
+     */
+    public CursoFormulario(JFrame parent, Curso cursoEditar, ApplicationContext context) {
+        super(parent, true);
+        this.cursoEditando = cursoEditar;
+        this.context = context;
+        // Pega o Controller como Bean gerenciado pelo Spring
+        this.cursoController = context.getBean(CursoController.class);
+        initComponents();
+        preencherCamposSeEdicao();
+    }
 
     private void initComponents() {
         setTitle(cursoEditando == null ? "Cadastrar Novo Curso" : "Editar Curso");
@@ -125,18 +132,21 @@ public class CursoFormulario extends JDialog {
             if (validarCampos()) {
                 try {
                     Curso curso = getCursoDoFormulario();
+                    String resultado;
                     if (cursoEditando == null) {
-                        // Novo cadastro
-                        cursoController.salvar(curso);
-                        JOptionPane.showMessageDialog(this, "Curso cadastrado com sucesso!");
+                        // Novo cadastro via Controller do Spring
+                        resultado = cursoController.salvar(curso);
                     } else {
-                        // Edição de curso existente
-                        cursoController.atualizar(curso);
-                        JOptionPane.showMessageDialog(this, "Curso atualizado com sucesso!");
+                        // Edição via Controller do Spring
+                        resultado = cursoController.atualizar(curso);
                     }
-                    dispose();
+                    JOptionPane.showMessageDialog(this, resultado);
+                    // Fecha só se não tiver erro
+                    if (!resultado.startsWith("ERRO")) {
+                        dispose();
+                    }
                 } catch (Exception ex) {
-                    // Tratamento de exceção: mostra o erro sem deixar o programa travar
+                    // Tratamento de exceção: mostra o erro sem travar o programa
                     JOptionPane.showMessageDialog(this,
                         "Erro ao salvar curso: " + ex.getMessage(),
                         "Erro", JOptionPane.ERROR_MESSAGE);
@@ -163,7 +173,7 @@ public class CursoFormulario extends JDialog {
     }
 
     /**
-     * Valida se os campos obrigatórios estão preenchidos corretamente.
+     * Valida os campos obrigatórios antes de salvar.
      */
     private boolean validarCampos() {
         if (txtNome.getText().trim().isEmpty()) {
@@ -185,10 +195,10 @@ public class CursoFormulario extends JDialog {
     }
 
     /**
-     * Monta o objeto Curso com os dados preenchidos no formulário.
+     * Monta o objeto Curso com os dados do formulário.
      */
     private Curso getCursoDoFormulario() {
-        // Se for edição, reutiliza o objeto existente para manter o ID
+        // Se for edição, reutiliza o objeto para manter o ID
         Curso c = cursoEditando != null ? cursoEditando : new Curso();
         c.setNome(txtNome.getText().trim());
         c.setDescricao(txtDescricao.getText().trim());
