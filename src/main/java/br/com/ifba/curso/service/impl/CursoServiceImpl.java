@@ -5,30 +5,30 @@
 package br.com.ifba.curso.service.impl;
 
 import br.com.ifba.curso.dao.ICursoDAO;
-import br.com.ifba.curso.dao.impl.CursoDAOImpl;
 import br.com.ifba.curso.entity.Curso;
 import br.com.ifba.curso.service.ICursoService;
 import br.com.ifba.curso.util.StringUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 /**
- * Implementação da camada Service para a entidade Curso.
- * Contém as regras de negócio e validações usando StringUtil.
+ * Implementação da camada Service para Curso.
+ * Usa o Repository do Spring Data JPA via ICursoDAO.
  */
+@Service
 public class CursoServiceImpl implements ICursoService {
 
-    // DAO para acesso ao banco de dados
-    private final ICursoDAO cursoDAO = new CursoDAOImpl();
+    // Spring injeta automaticamente o Repository
+    @Autowired
+    private ICursoDAO cursoDAO;
 
     /**
      * Valida e salva um novo curso.
-     * @param curso
-     * @return mensagem de sucesso ou erro
      */
     @Override
     public String salvar(Curso curso) {
-        // Validação usando StringUtil
         if (StringUtil.isNuloOuVazio(curso.getNome())) {
             return "ERRO: O nome do curso é obrigatório!";
         }
@@ -39,7 +39,8 @@ public class CursoServiceImpl implements ICursoService {
             return "ERRO: O nome deve ter no máximo 100 caracteres!";
         }
         try {
-            cursoDAO.salvar(curso);
+            // Spring Data usa save() no lugar de persist()
+            cursoDAO.save(curso);
             return "Curso cadastrado com sucesso!";
         } catch (Exception e) {
             return "ERRO ao salvar: " + e.getMessage();
@@ -48,8 +49,6 @@ public class CursoServiceImpl implements ICursoService {
 
     /**
      * Valida e atualiza um curso existente.
-     * @param curso
-     * @return mensagem de sucesso ou erro
      */
     @Override
     public String atualizar(Curso curso) {
@@ -60,7 +59,8 @@ public class CursoServiceImpl implements ICursoService {
             return "ERRO: O nome deve ter pelo menos 3 caracteres!";
         }
         try {
-            cursoDAO.atualizar(curso);
+            // save() também atualiza se o objeto já tiver ID
+            cursoDAO.save(curso);
             return "Curso atualizado com sucesso!";
         } catch (Exception e) {
             return "ERRO ao atualizar: " + e.getMessage();
@@ -69,13 +69,12 @@ public class CursoServiceImpl implements ICursoService {
 
     /**
      * Remove um curso pelo ID.
-     * @param id
-     * @return mensagem de sucesso ou erro
      */
     @Override
     public String remover(Long id) {
         try {
-            cursoDAO.remover(id);
+            // Spring Data usa deleteById() no lugar de remove()
+            cursoDAO.deleteById(id);
             return "Curso removido com sucesso!";
         } catch (Exception e) {
             return "ERRO ao remover: " + e.getMessage();
@@ -84,20 +83,19 @@ public class CursoServiceImpl implements ICursoService {
 
     /**
      * Lista todos os cursos cadastrados.
-     * @return 
      */
     @Override
     public List<Curso> listarTodos() {
-        return cursoDAO.listarTodos();
+        // Spring Data usa findAll() no lugar de createQuery()
+        return cursoDAO.findAll();
     }
 
     /**
      * Busca um curso pelo ID.
-     * @param id
-     * @return 
      */
     @Override
     public Curso buscarPorId(Long id) {
-        return cursoDAO.buscarPorId(id);
+        // Spring Data usa findById() que retorna Optional
+        return cursoDAO.findById(id).orElse(null);
     }
 }
