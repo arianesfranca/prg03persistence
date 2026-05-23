@@ -2,13 +2,31 @@
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:jpa="http://www.springframework.org/schema/data/jpa"
        xsi:schemaLocation="
            http://www.springframework.org/schema/beans
            http://www.springframework.org/schema/beans/spring-beans.xsd
            http://www.springframework.org/schema/context
-           http://www.springframework.org/schema/context/spring-context.xsd">
+           http://www.springframework.org/schema/context/spring-context.xsd
+           http://www.springframework.org/schema/data/jpa
+           http://www.springframework.org/schema/data/jpa/spring-jpa.xsd">
 
-    <!-- Ativa a leitura automática das anotações do Spring (@Component, @Service, etc.) -->
+    <!-- Ativa leitura das anotações do Spring -->
     <context:component-scan base-package="br.com.ifba"/>
+
+    <!-- Ativa os Repositories do Spring Data JPA -->
+    <jpa:repositories base-package="br.com.ifba.curso.dao"/>
+
+    <!-- Configura o EntityManagerFactory com o persistence.xml -->
+    <bean id="entityManagerFactory"
+          class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
+        <property name="persistenceUnitName" value="prg03PU"/>
+    </bean>
+
+    <!-- Gerenciador de transações do Spring -->
+    <bean id="transactionManager"
+          class="org.springframework.orm.jpa.JpaTransactionManager">
+        <property name="entityManagerFactory" ref="entityManagerFactory"/>
+    </bean>
 
 </beans>
