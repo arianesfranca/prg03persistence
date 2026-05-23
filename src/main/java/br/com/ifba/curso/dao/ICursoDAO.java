@@ -4,13 +4,18 @@
  */
 package br.com.ifba.curso.dao;
 
-import br.com.ifba.curso.dao.generic.IGenericDAO;
 import br.com.ifba.curso.entity.Curso;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 /**
- * Interface DAO específica para a entidade Curso.
- * Herda as operações genéricas do IGenericDAO.
+ * Repository do Spring Data JPA para a entidade Curso.
+ * O Spring gera automaticamente a implementação das operações
+ * de banco de dados (salvar, atualizar, remover, listar, buscar).
+ * Não é mais necessário implementar manualmente o DAO.
  */
-public interface ICursoDAO extends IGenericDAO<Curso> {
-    // Operações específicas de Curso podem ser adicionadas aqui
+@Repository
+public interface ICursoDAO extends JpaRepository<Curso, Long> {
+    // O Spring Data JPA já fornece automaticamente:
+    // save(), findAll(), findById(), deleteById(), etc.
 }
