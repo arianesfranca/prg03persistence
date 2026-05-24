@@ -6,54 +6,48 @@ package br.com.ifba.curso.controller;
 
 import br.com.ifba.curso.entity.Curso;
 import br.com.ifba.curso.service.ICursoService;
-import br.com.ifba.curso.service.impl.CursoServiceImpl;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 /**
- * Camada Controller para a entidade Curso.
- * Faz a ponte entre a View (telas) e o Service (regras de negócio).
+ * Camada Controller para Curso.
+ * Faz a ponte entre a View e o Service, registrando logs das ações.
  */
+@Component
 public class CursoController {
 
-    // Service com as regras de negócio
-    private ICursoService cursoService = new CursoServiceImpl();
+    // Logger para registrar as ações do Controller
+    private static final Logger log = LoggerFactory.getLogger(CursoController.class);
 
-    /**
-     * Envia o curso para ser salvo pelo Service.
-     * @return mensagem de resultado
-     */
+    @Autowired
+    private ICursoService cursoService;
+
     public String salvar(Curso curso) {
+        log.info("Controller: solicitação de salvar curso recebida");
         return cursoService.salvar(curso);
     }
 
-    /**
-     * Envia o curso para ser atualizado pelo Service.
-     * @return mensagem de resultado
-     */
     public String atualizar(Curso curso) {
+        log.info("Controller: solicitação de atualizar curso recebida");
         return cursoService.atualizar(curso);
     }
 
-    /**
-     * Envia o ID para remover o curso pelo Service.
-     * @return mensagem de resultado
-     */
     public String remover(Long id) {
+        log.info("Controller: solicitação de remover curso ID: {}", id);
         return cursoService.remover(id);
     }
 
-    /**
-     * Solicita a lista de todos os cursos ao Service.
-     */
     public List<Curso> listarTodos() {
+        log.info("Controller: solicitação de listar todos os cursos");
         return cursoService.listarTodos();
     }
 
-    /**
-     * Busca um curso pelo ID via Service.
-     */
     public Curso buscarPorId(Long id) {
+        log.info("Controller: solicitação de buscar curso ID: {}", id);
         return cursoService.buscarPorId(id);
     }
 }
